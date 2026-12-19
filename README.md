@@ -5,13 +5,18 @@ your character redraws.
 
 ![icon](Data/icon.png)
 
-## how to get it
+## how to install
 
-it's built from source. you need the .NET 10 SDK and XIVLauncher with Dalamud.
+1. in game, type `/xlsettings` in chat
+2. open the **experimental** tab
+3. under **custom plugin repositories**, paste this link:
 
-1. `cd OCSwapper` then `dotnet build -c Release`
-2. in game, type `/xlsettings`, open **experimental**, and add `OCSwapper/bin/Release/OCSwapper.dll` under **dev plugin locations**
-3. type `/xlplugins`, open **dev tools** and turn **OCSwapper** on
+```
+https://raw.githubusercontent.com/fakegoober/dalamud-plugins/main/repo.json
+```
+
+4. click the **+** button, then the save button
+5. type `/xlplugins`, search for **OC Swapper** and click **install**
 
 ## how to use
 
