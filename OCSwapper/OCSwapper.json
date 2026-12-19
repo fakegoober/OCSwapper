@@ -1,0 +1,14 @@
+{
+  "Author": "goober",
+  "Name": "OC Swapper",
+  "Punchline": "Swap OCs in one click.",
+  "Description": "Swap your OC's Penumbra collection, Glamourer automation, Customize+ profile and Moodles at once. /ocs",
+  "ApplicableVersion": "any",
+  "Tags": [
+    "oc",
+    "penumbra",
+    "glamourer",
+    "customize"
+  ],
+  "RepoUrl": "https://github.com/fakegoober/OCSwapper"
+}
