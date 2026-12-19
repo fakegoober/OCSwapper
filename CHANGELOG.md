@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0.0
+- Pick a mod preset name per OC in /ocs
+- Every mod with a preset of that name gets it on swap
+
 ## 0.3.0.0
 - OC selector is now inside the Character window
 - /ocs gui moves it to a panel beside the window

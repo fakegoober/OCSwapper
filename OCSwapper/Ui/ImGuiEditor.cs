@@ -20,9 +20,11 @@ internal sealed class ImGuiEditor : Window
     private string _name = "";
     private string _status = "";
     private List<Choice> _collections = [];
+    private List<Choice> _presets = [];
     private List<Choice> _sets = [];
     private List<Choice> _profiles = [];
     private List<Choice> _moodles = [];
+    private string _preset = Choice.None;
     private string _collection = Choice.None, _set = Choice.None, _profile = Choice.None, _moodle = Choice.None;
 
     public ImGuiEditor(Configuration config, OcService service, Action<string?> changed, Action useGameUi)
@@ -38,6 +40,8 @@ internal sealed class ImGuiEditor : Window
     {
         _collections = [Choice.DontChange, .. _service.Penumbra.GetCollections()
             .OrderBy(c => c.Value).Select(c => new Choice(c.Value, c.Key.ToString()))];
+        _presets = [Choice.DontChange, .. _service.Presets.GetNames()
+            .Select(p => new Choice(Choice.PresetLabel(p.Name, p.Mods), p.Name))];
         _sets = [Choice.DontChange, .. _service.Glamourer.GetSets()
             .Select(s => s.Name).Distinct().OrderBy(n => n).Select(n => new Choice(n, n))];
         _profiles = [Choice.DontChange, .. _service.CustomizePlus.GetProfiles()
@@ -52,6 +56,7 @@ internal sealed class ImGuiEditor : Window
         _editing = oc;
         _name = oc?.Name ?? "";
         _collection = oc?.PenumbraCollection?.ToString() ?? Choice.None;
+        _preset = oc?.ModPreset ?? Choice.None;
         _set = oc?.GlamourerSet ?? Choice.None;
         _profile = oc?.CustomizeProfile?.ToString() ?? Choice.None;
         _moodle = oc?.Moodles ?? Choice.None;
@@ -86,6 +91,7 @@ internal sealed class ImGuiEditor : Window
             ImGui.SetNextItemWidth(fieldWidth * scale);
             ImGui.InputText("Name", ref _name, 32);
             Pick("Penumbra", _collections, ref _collection, fieldWidth * scale);
+            Pick("Preset", _presets, ref _preset, fieldWidth * scale);
             Pick("Glamourer", _sets, ref _set, fieldWidth * scale);
             Pick("Customize+", _profiles, ref _profile, fieldWidth * scale);
             Pick("Moodles", _moodles, ref _moodle, fieldWidth * scale);
@@ -134,6 +140,7 @@ internal sealed class ImGuiEditor : Window
             _config.ActiveOc = name;
         _editing.Name = name;
         _editing.PenumbraCollection = Guid.TryParse(_collection, out var c) ? c : null;
+        _editing.ModPreset = _preset.Length > 0 ? _preset : null;
         _editing.GlamourerSet = _set.Length > 0 ? _set : null;
         _editing.CustomizeProfile = Guid.TryParse(_profile, out var p) ? p : null;
         _editing.Moodles = _moodle.Length > 0 ? _moodle : null;

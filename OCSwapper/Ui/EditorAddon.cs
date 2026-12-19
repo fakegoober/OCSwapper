@@ -34,6 +34,7 @@ internal sealed unsafe class EditorAddon : NativeAddon
     private DropDownNode<Choice>? _ocList;
     private TextInputNode? _name;
     private DropDownNode<Choice>? _penumbra;
+    private DropDownNode<Choice>? _preset;
     private DropDownNode<Choice>? _glamourer;
     private DropDownNode<Choice>? _customize;
     private DropDownNode<Choice>? _moodles;
@@ -61,7 +62,7 @@ internal sealed unsafe class EditorAddon : NativeAddon
         // y positions of each part
         const float ocHeader = 0, ocRow = 26, nameRow = ocRow + RowHeight;
         const float linksHeader = nameRow + RowHeight + 10, linkRow = linksHeader + 26;
-        const float separator = linkRow + 4 * RowHeight + 4, buttons = separator + 10, status = buttons + 30;
+        const float separator = linkRow + 5 * RowHeight + 4, buttons = separator + 10, status = buttons + 30;
 
         // Nodes added later draw on top, so parts are added bottom-up: an open dropdown list then
         // covers what is beneath it instead of hiding behind it.
@@ -82,9 +83,10 @@ internal sealed unsafe class EditorAddon : NativeAddon
         AddNode(Button(At(ContentWidth - Margin - ButtonWidth, buttons), "Save", Save));
         AddNode(new HorizontalLineNode { Position = At(0, separator), Size = new Vector2(ContentWidth, 4) });
 
-        _moodles = AddField(At(Margin, linkRow + 3 * RowHeight), "Moodles");
-        _customize = AddField(At(Margin, linkRow + 2 * RowHeight), "Customize+");
-        _glamourer = AddField(At(Margin, linkRow + RowHeight), "Glamourer");
+        _moodles = AddField(At(Margin, linkRow + 4 * RowHeight), "Moodles");
+        _customize = AddField(At(Margin, linkRow + 3 * RowHeight), "Customize+");
+        _glamourer = AddField(At(Margin, linkRow + 2 * RowHeight), "Glamourer");
+        _preset = AddField(At(Margin, linkRow + RowHeight), "Preset");
         _penumbra = AddField(At(Margin, linkRow), "Penumbra");
         AddHeader(At(0, linksHeader), "Links");
 
@@ -151,7 +153,7 @@ internal sealed unsafe class EditorAddon : NativeAddon
 
     protected override void OnFinalize(AtkUnitBase* addon)
     {
-        _ocList = _penumbra = _glamourer = _customize = _moodles = null;
+        _ocList = _penumbra = _preset = _glamourer = _customize = _moodles = null;
         _name = null;
         _status = null;
         _editing = null;
@@ -191,12 +193,17 @@ internal sealed unsafe class EditorAddon : NativeAddon
     /// <summary>Fills the link dropdowns from what the plugins report right now. Called once per build.</summary>
     private void RefreshSources()
     {
-        if (_penumbra == null || _glamourer == null || _customize == null || _moodles == null)
+        if (_penumbra == null || _preset == null || _glamourer == null || _customize == null || _moodles == null)
             return;
 
         _penumbra.Options = WithMissing([.. _service.Penumbra.GetCollections()
             .OrderBy(c => c.Value)
             .Select(c => new Choice(c.Value, c.Key.ToString()))], o => o.PenumbraCollection?.ToString());
+
+        _preset.Options = WithMissing([.. _service.Presets.GetNames()
+            .Select(p => new Choice(Choice.PresetLabel(p.Name, p.Mods), p.Name))], o => o.ModPreset);
+        if (_service.Presets.Status.Length > 0)
+            SetStatus(_service.Presets.Status);
 
         _glamourer.Options = WithMissing([.. _service.Glamourer.GetSets()
             .Select(s => s.Name)
@@ -243,6 +250,7 @@ internal sealed unsafe class EditorAddon : NativeAddon
         if (_name != null)
             _name.SetValueSilent(oc?.Name ?? "");
         Select(_penumbra, oc?.PenumbraCollection?.ToString());
+        Select(_preset, oc?.ModPreset);
         Select(_glamourer, oc?.GlamourerSet);
         Select(_customize, oc?.CustomizeProfile?.ToString());
         Select(_moodles, oc?.Moodles);
@@ -277,6 +285,7 @@ internal sealed unsafe class EditorAddon : NativeAddon
             _config.ActiveOc = name;
         _editing.Name = name;
         _editing.PenumbraCollection = Guid.TryParse(KeyOf(_penumbra), out var collection) ? collection : null;
+        _editing.ModPreset = KeyOf(_preset);
         _editing.GlamourerSet = KeyOf(_glamourer);
         _editing.CustomizeProfile = Guid.TryParse(KeyOf(_customize), out var profile) ? profile : null;
         _editing.Moodles = KeyOf(_moodles);

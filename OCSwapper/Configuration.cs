@@ -10,6 +10,8 @@ public class OcLink
 {
     public string Name { get; set; } = "";
     public Guid? PenumbraCollection { get; set; }
+    // every mod with a saved preset of this name gets it
+    public string? ModPreset { get; set; }
     public string? GlamourerSet { get; set; }
     public Guid? CustomizeProfile { get; set; }
     public string? Moodles { get; set; }

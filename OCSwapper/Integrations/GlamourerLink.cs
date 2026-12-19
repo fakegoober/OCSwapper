@@ -46,7 +46,7 @@ internal sealed class GlamourerLink
             var services = PluginReflector.Get(glamourer, "_services")
                            ?? throw new MissingFieldException("Glamourer._services");
             var managerType = glamourer.GetType().Assembly.GetType("Glamourer.Automation.AutoDesignManager", true)!;
-            var manager = ResolveService(services, managerType);
+            var manager = PluginReflector.ResolveService(services, managerType);
             Status = manager != null ? "Glamourer connected" : "Glamourer automation not found";
             return manager;
         }
@@ -56,31 +56,6 @@ internal sealed class GlamourerLink
             Plugin.Log.Warning(e, "Could not reach Glamourer's AutoDesignManager");
             return null;
         }
-    }
-
-    /// <summary>
-    /// Gets a service from Luna's ServiceManager. Its API has changed between versions, so this tries,
-    /// in order: the built ServiceProvider (IServiceProvider.GetService(Type)), the generic
-    /// GetService&lt;T&gt;(), and an older GetService(Type).
-    /// </summary>
-    private static object? ResolveService(object services, Type serviceType)
-    {
-        if (PluginReflector.Get(services, "Provider") is IServiceProvider provider
-            && provider.GetService(serviceType) is { } fromProvider)
-            return fromProvider;
-
-        foreach (var method in services.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
-        {
-            if (method.Name != "GetService")
-                continue;
-            var parameters = method.GetParameters();
-            if (method.IsGenericMethodDefinition && parameters.Length == 0)
-                return method.MakeGenericMethod(serviceType).Invoke(services, null);
-            if (!method.IsGenericMethod && parameters.Length == 1 && parameters[0].ParameterType == typeof(Type))
-                return method.Invoke(services, [serviceType]);
-        }
-
-        throw new MissingMethodException("No usable GetService on Glamourer's ServiceManager");
     }
 
     public List<AutomationSet> GetSets()

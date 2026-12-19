@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Reflection;
 
@@ -32,6 +33,30 @@ internal static class PluginReflector
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Gets a service from Luna's ServiceManager. its API has changed between versions, so this tries
+    /// the built ServiceProvider, then GetService&lt;T&gt;(), then an older GetService(Type).
+    /// </summary>
+    public static object? ResolveService(object services, Type serviceType)
+    {
+        if (Get(services, "Provider") is IServiceProvider provider
+            && provider.GetService(serviceType) is { } fromProvider)
+            return fromProvider;
+
+        foreach (var method in services.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (method.Name != "GetService")
+                continue;
+            var parameters = method.GetParameters();
+            if (method.IsGenericMethodDefinition && parameters.Length == 0)
+                return method.MakeGenericMethod(serviceType).Invoke(services, null);
+            if (!method.IsGenericMethod && parameters.Length == 1 && parameters[0].ParameterType == typeof(Type))
+                return method.Invoke(services, [serviceType]);
+        }
+
+        throw new MissingMethodException("No usable GetService on the plugin's ServiceManager");
     }
 
     public static object? Get(object target, string member)

@@ -42,6 +42,11 @@ use whichever of these you have:
 
 the little letters next to the dropdown show what's connected. green is connected, red isn't.
 
+## mod presets
+
+save a preset with the same name, like `black`, on several mods in Penumbra. pick that name under **Preset** in an OC,
+and every mod that has it gets it when you switch. they're temporary, so your collection isn't changed.
+
 ## if a Glamourer update breaks it
 
 Glamourer doesn't offer a normal way for other plugins to switch automation sets, so OC Swapper reaches into it

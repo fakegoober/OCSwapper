@@ -46,7 +46,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
             InternalName = "OCSwapperEditor",
             Title = "OC Swapper",
             Subtitle = "",
-            Size = new Vector2(316, 330),
+            Size = new Vector2(316, 358),
         };
 
         _imSelector = new ImGuiSelector(_config, ApplyByName, OpenEditor);
@@ -56,6 +56,9 @@ public sealed class Plugin : IAsyncDalamudPlugin
         PluginInterface.UiBuilder.Draw += _windows.Draw;
         Framework.Update += OnFrameworkUpdate;
         ClientState.Login += OnLogin;
+        // presets are temporary and came off at unload, so a reload puts them back
+        if (ClientState.IsLoggedIn && _config.ActiveOc is { } active && _service.Find(active)?.ModPreset != null)
+            OnLogin();
 
         if (_config.Mode == UiMode.GameUi)
             await Framework.RunOnFrameworkThread(() => _inline.Enable());
@@ -80,6 +83,8 @@ public sealed class Plugin : IAsyncDalamudPlugin
         CommandManager.RemoveHandler(Command);
 
         // A load that failed part-way leaves some of these unset.
+        if (_service != null)
+            await Framework.RunOnFrameworkThread(_service.RemovePresets);
         await AddonReopen.WaitAll();
         if (_inline != null)
             await Framework.RunOnFrameworkThread(_inline.Dispose);

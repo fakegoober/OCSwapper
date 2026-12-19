@@ -13,6 +13,7 @@ internal sealed class OcService
     public GlamourerLink Glamourer { get; } = new();
     public CustomizePlusLink CustomizePlus { get; } = new();
     public MoodlesLink Moodles { get; } = new();
+    public PenumbraPresets Presets { get; } = new();
 
     public OcService(Configuration config) => _config = config;
 
@@ -33,6 +34,13 @@ internal sealed class OcService
     public OcLink? Find(string name)
         => _config.Ocs.FirstOrDefault(o => string.Equals(o.Name, name, System.StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>takes our temporary mod settings off again. must run on the framework thread.</summary>
+    public void RemovePresets()
+    {
+        if (Penumbra.RemoveTemporary(PenumbraPresets.Key))
+            Penumbra.RedrawSelf();
+    }
+
     /// <summary>Applies an OC. Must run on the framework thread.</summary>
     /// <param name="forceRedraw">Redraw even when nothing changed, to finish a character left half drawn.</param>
     /// <returns>Problems met along the way; empty when everything switched.</returns>
@@ -48,6 +56,21 @@ internal sealed class OcService
         var collectionChanged = false;
         if (oc.PenumbraCollection is { } collection)
             Note(Penumbra.SetYourself(collection, out collectionChanged));
+
+        // the last OC's presets come off first, so they don't carry over
+        var presetsChanged = Penumbra.RemoveTemporary(PenumbraPresets.Key);
+        if (!string.IsNullOrEmpty(oc.ModPreset))
+        {
+            if ((oc.PenumbraCollection ?? Penumbra.GetOwn()) is { } target)
+            {
+                Note(Presets.Apply(target, oc.ModPreset, out var applied));
+                presetsChanged |= applied > 0;
+            }
+            else
+            {
+                Note("No Penumbra collection to put the presets on.");
+            }
+        }
 
         var setChanged = false;
         if (!string.IsNullOrEmpty(oc.GlamourerSet))
@@ -82,7 +105,7 @@ internal sealed class OcService
         // again resets manual Glamourer edits), and redraw only when the collection changed.
         if (!string.IsNullOrEmpty(oc.GlamourerSet) && !setChanged)
             Glamourer.ReapplyAutomation();
-        if (collectionChanged || forceRedraw)
+        if (collectionChanged || presetsChanged || forceRedraw)
             Penumbra.RedrawSelf();
 
         _config.ActiveOc = oc.Name;

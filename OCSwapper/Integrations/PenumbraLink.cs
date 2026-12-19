@@ -14,6 +14,8 @@ internal sealed class PenumbraLink
     private readonly ICallGateSubscriber<byte, (Guid, string)?> _getCollection;
     private readonly ICallGateSubscriber<byte, Guid?, bool, bool, (int, (Guid, string)?)> _setCollection;
     private readonly ICallGateSubscriber<int, int, object> _redraw;
+    private readonly ICallGateSubscriber<int, (bool, bool, (Guid, string))> _collectionForObject;
+    private readonly ICallGateSubscriber<Guid, int, int> _removeTemporary;
 
     public PenumbraLink()
     {
@@ -22,6 +24,8 @@ internal sealed class PenumbraLink
         _getCollection = pi.GetIpcSubscriber<byte, (Guid, string)?>("Penumbra.GetCollection");
         _setCollection = pi.GetIpcSubscriber<byte, Guid?, bool, bool, (int, (Guid, string)?)>("Penumbra.SetCollection");
         _redraw = pi.GetIpcSubscriber<int, int, object>("Penumbra.RedrawObject.V5");
+        _collectionForObject = pi.GetIpcSubscriber<int, (bool, bool, (Guid, string))>("Penumbra.GetCollectionForObject.V5");
+        _removeTemporary = pi.GetIpcSubscriber<Guid, int, int>("Penumbra.RemoveAllTemporaryModSettings.V5");
     }
 
     public Dictionary<Guid, string> GetCollections()
@@ -51,6 +55,29 @@ internal sealed class PenumbraLink
         {
             return $"Penumbra not available: {e.Message}";
         }
+    }
+
+    /// <summary>the collection the player's own character is using.</summary>
+    public Guid? GetOwn()
+    {
+        try
+        {
+            var (valid, _, collection) = _collectionForObject.InvokeFunc(0);
+            return valid ? collection.Item1 : null;
+        }
+        catch { return null; }
+    }
+
+    /// <summary>drops temporary settings we set earlier, in any collection. true if there were some.</summary>
+    public bool RemoveTemporary(int key)
+    {
+        var removed = false;
+        foreach (var id in GetCollections().Keys)
+        {
+            try { removed |= _removeTemporary.InvokeFunc(id, key) == 0; }
+            catch { /* Penumbra missing. */ }
+        }
+        return removed;
     }
 
     public void RedrawSelf()
