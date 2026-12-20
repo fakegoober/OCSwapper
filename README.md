@@ -1,61 +1,44 @@
 # OC Swapper
 
-switch your whole character look to another OC in one click. your mods, outfit, body and moodles change together, then
-your character redraws.
+switch your whole character look to another OC in one click.
 
 ![icon](Data/icon.png)
 
-## how to install
+## what it does
 
-1. in game, type `/xlsettings` in chat
-2. open the **experimental** tab
-3. under **custom plugin repositories**, paste this link:
+- changes your mods (Penumbra), outfit (Glamourer), body (Customize+) and moodles (Moodles) together
+- works with whichever of those you have
+- adds a dropdown with your OCs to the Character window
+- can pick a preset per OC for your Penumbra mods
+
+## install
+
+1. type `/xlsettings` in game, open **Experimental** and add this link under **Custom Plugin Repositories**:
 
 ```
 https://raw.githubusercontent.com/fakegoober/dalamud-plugins/main/repo.json
 ```
 
-4. click the **+** button, then the save button
-5. type `/xlplugins`, search for **OC Swapper** and click **install**
+2. click **+**, then save
+3. type `/xlplugins`, search for **OC Swapper** and install it
 
-## how to use
+you need at least one of the four plugins above.
 
-1. type `/ocs` to open the editor
-2. make an OC and pick what it should use. leave anything on "(don't change)" to keep it as it is
-3. open your Character window and pick the OC from the dropdown
+## use
 
-other ways to switch:
+1. type `/ocs`, make an OC and pick what it should use. "(don't change)" keeps something as it is
+2. pick the OC from the dropdown in your Character window, or type `/ocs <name>`, also in a macro
 
-- `/ocs <name>` in chat or in a macro
-- `/ocs gui` moves the dropdown into its own small panel next to the Character window
+`/ocs gui` moves the dropdown into its own small panel.
 
-## what it works with
+## good to know
 
-use whichever of these you have:
+- the letters next to the dropdown show what's connected. green is connected, red isn't.
+- for mod presets, save one with the same name on several mods in Penumbra and pick that name under **Preset**. it's
+  temporary, your collection isn't changed.
+- a Glamourer update can break switching outfits, the plugin tells you when it does. last checked with 1.7.1.3.
 
-| plugin | what changes |
-|---|---|
-| Penumbra | your mod collection |
-| Glamourer | your automation set (outfit) |
-| Customize+ | your body profile |
-| Moodles | a moodle or preset |
+## license
 
-the little letters next to the dropdown show what's connected. green is connected, red isn't.
-
-## mod presets
-
-save a preset with the same name, like `black`, on several mods in Penumbra. pick that name under **Preset** in an OC,
-and every mod that has it gets it when you switch. they're temporary, so your collection isn't changed.
-
-## if a Glamourer update breaks it
-
-Glamourer doesn't offer a normal way for other plugins to switch automation sets, so OC Swapper reaches into it
-directly (`AutoDesignManager.SetState`). a Glamourer update can break that, and the plugin will tell you when it does.
-last checked with Glamourer 1.7.1.3. the other three use their normal plugin connections.
-
-## credits and licence
-
-- game-style windows: [KamiToolKit](https://github.com/MidoriKami/KamiToolKit) (AGPL-3.0)
-- finding other plugins follows ECommons' `DalamudReflector` (MIT)
-
-AGPL-3.0-or-later.
+AGPL-3.0-or-later. the game-style windows use [KamiToolKit](https://github.com/MidoriKami/KamiToolKit) (AGPL-3.0), finding
+other plugins follows ECommons' `DalamudReflector` (MIT). build with `dotnet build -c Release`.
