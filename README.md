@@ -2,8 +2,6 @@
 
 switch your whole character look to another OC in one click.
 
-![icon](Data/icon.png)
-
 ## what it does
 
 - changes your mods (Penumbra), outfit (Glamourer), body (Customize+) and moodles (Moodles) together
