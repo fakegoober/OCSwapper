@@ -24,10 +24,10 @@ you need at least one of the four plugins above.
 
 ## use
 
-1. type `/ocs`, make an OC and pick what it should use. "(don't change)" keeps something as it is
-2. pick the OC from the dropdown in your Character window, or type `/ocs <name>`, also in a macro
+open your Character window, it's all in there:
 
-`/ocs gui` moves the dropdown into its own small panel.
+1. click the gear, make an OC and pick what it should use. "(don't change)" keeps something as it is
+2. pick the OC from the dropdown next to it
 
 ## good to know
 
