@@ -167,9 +167,23 @@ public sealed class Plugin : IAsyncDalamudPlugin
 
     private void OnChanged(string? status) => Later(_inline.Refresh);
 
+#if DEBUG
+    /// <summary>for ui-sweep: "debug pages" writes every page and its window to the log, "debug page name" opens one, "debug page none" closes them</summary>
+    private bool DebugPage(string args)
+    {
+        if (args == "debug pages") Log.Information("ui-pages {\"Editor\":\"editor\"}");
+        else if (args.StartsWith("debug page ", StringComparison.Ordinal)) _imEditor.IsOpen = args != "debug page none";
+        else return false;
+        return true;
+    }
+#endif
+
     private void OnCommand(string command, string args)
     {
         var name = args.Trim();
+#if DEBUG
+        if (DebugPage(name)) return;
+#endif
         if (name.Length == 0)
             OpenEditor();
         else if (name.Equals("gui", StringComparison.OrdinalIgnoreCase))
